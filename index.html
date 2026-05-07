@@ -540,50 +540,51 @@
       font-size: 22px;
     }
 
-    .field {
+    .auth-actions {
       display: grid;
-      gap: 6px;
+      gap: 10px;
     }
 
-    .field label {
-      color: var(--muted);
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: .07em;
-    }
-
-    .field input {
+    .provider-action,
+    .ghost-action {
       width: 100%;
-      min-height: 48px;
-      border: 1px solid var(--line);
+      min-height: 54px;
       border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+    }
+
+    .provider-action {
+      border: 1px solid var(--ink);
       background: #fffaf0;
       color: var(--ink);
-      padding: 12px 14px;
-      font: inherit;
-    }
-
-    .auth-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .primary-action,
-    .ghost-action {
-      min-height: 46px;
-      border-radius: 999px;
-      padding: 10px 16px;
-      cursor: pointer;
-    }
-
-    .primary-action {
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--paper);
       font-weight: 800;
     }
+
+    .provider-action:hover,
+    .ghost-action:hover {
+      background: rgba(233, 239, 225, .7);
+    }
+
+    .provider-logo {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .provider-logo.garmin { background: #007cc3; }
+    .provider-logo.strava { background: #fc4c02; }
+    .provider-logo.demo { background: var(--ink); }
 
     .ghost-action {
       border: 1px solid var(--line);
@@ -591,10 +592,59 @@
       color: var(--ink);
     }
 
+    .provider-copy {
+      display: grid;
+      gap: 2px;
+    }
+
+    .provider-copy small {
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
     .auth-error {
       min-height: 20px;
       color: var(--red);
       font-size: 14px;
+    }
+
+    .privacy-note {
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(233, 239, 225, .7);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .session-banner,
+    .empty-state {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, .82);
+    }
+
+    .session-banner {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    .session-banner p,
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
     }
 
     .app-locked { display: none; }
@@ -640,33 +690,36 @@
   </style>
 </head>
 <body>
-  <section id="authScreen" class="auth-screen" aria-label="Autenticador TallesPV Garmin">
+  <section id="authScreen" class="auth-screen" aria-label="Conectar conta esportiva">
     <div class="auth-card">
       <div class="auth-hero">
         <div class="eyebrow">
-          <span>TallesPV Garmin</span>
-          <span>Acesso do treinador</span>
+          <span>TallesPV Performance</span>
+          <span>Garmin Connect + Strava</span>
         </div>
-        <h1>Autenticador do Atleta</h1>
-        <p>Entre para liberar a jornada esportiva, análise profissional dos treinos e leitura lifestyle. Esta interface é uma camada local de acesso para o mini sistema estático.</p>
+        <h1>Conectar Atleta</h1>
+        <p>Cada atleta deve entrar com a própria conta. A sessão fica separada no navegador e os dados reais só devem aparecer depois da autenticação do respectivo provedor.</p>
       </div>
       <form id="authForm" class="auth-form">
         <div>
-          <h2>Entrar no painel</h2>
-          <p class="panel-note">Use o código de acesso do protótipo para abrir o dashboard.</p>
-        </div>
-        <div class="field">
-          <label for="athleteEmail">E-mail do atleta</label>
-          <input id="athleteEmail" name="athleteEmail" type="email" autocomplete="email" placeholder="talles@email.com" required>
-        </div>
-        <div class="field">
-          <label for="accessCode">Código de acesso</label>
-          <input id="accessCode" name="accessCode" type="password" autocomplete="current-password" placeholder="Digite GARMIN2026" required>
+          <h2>Escolha sua fonte de dados</h2>
+          <p class="panel-note">Use Garmin Connect ou Strava para criar uma sessão individual do atleta.</p>
         </div>
         <div class="auth-actions">
-          <button class="primary-action" type="submit">Acessar jornada</button>
-          <button class="ghost-action" type="button" id="demoAccess">Usar demonstração</button>
+          <button class="provider-action" type="button" data-provider="garmin">
+            <span class="provider-logo garmin">GC</span>
+            <span class="provider-copy">Conectar com Garmin Connect <small>Requer backend/MCP seguro para sincronizar dados reais por usuário.</small></span>
+          </button>
+          <button class="provider-action" type="button" data-provider="strava">
+            <span class="provider-logo strava">S</span>
+            <span class="provider-copy">Conectar com Strava <small>Preparado para OAuth Strava com client_id e redirect_uri configurados.</small></span>
+          </button>
+          <button class="ghost-action" type="button" id="demoAccess">
+            <span class="provider-logo demo">D</span>
+            <span class="provider-copy">Entrar em modo demonstração <small>Usa o snapshot local existente apenas para testes de interface.</small></span>
+          </button>
         </div>
+        <div class="privacy-note">Importante: o mini sistema publicado no GitHub Pages é estático. Para produção, Garmin e Strava precisam de autenticação por usuário em um backend, sem expor tokens no HTML.</div>
         <div id="authError" class="auth-error" role="status" aria-live="polite"></div>
       </form>
     </div>
@@ -676,14 +729,22 @@
     <header class="masthead">
       <div>
         <div class="eyebrow">
-          <span>Garmin Connect</span>
-          <span>Snapshot disponível</span>
-          <span>últimas 10 atividades</span>
+          <span id="providerLabel">Sessão do atleta</span>
+          <span id="dataModeLabel">Aguardando dados</span>
+          <span>últimas atividades</span>
         </div>
         <h1>Jornada do Atleta</h1>
       </div>
       <p class="subhead">Abertura em formato de app esportivo: o treinador lê o perfil do atleta, pontua cada treino de 0 a 10 e acompanha a evolução com contexto de rotina.</p>
     </header>
+
+    <section id="sessionBanner" class="session-banner">
+      <p><strong id="sessionTitle">Sessão individual</strong><br><span id="sessionDescription">Os dados desta visualização pertencem apenas à sessão autenticada neste navegador.</span></p>
+      <button class="ghost-action" type="button" id="switchAccount">
+        <span class="provider-logo demo">↺</span>
+        <span class="provider-copy">Trocar conta <small>Limpa a sessão local e volta para autenticação.</small></span>
+      </button>
+    </section>
 
     <nav class="tabs" aria-label="Visualizações da atividade">
       <button class="tab" aria-selected="true" data-tab="overview">Jornada</button>
@@ -915,7 +976,9 @@
   </main>
 
   <script>
-    const AUTH_CODE = "GARMIN2026";
+    const STRAVA_CLIENT_ID = "";
+    const STRAVA_SCOPE = "read,activity:read_all,profile:read_all";
+    let currentSession = { provider: null, mode: "locked" };
 
     const activity = {
       activeSeconds: 1754.869,
@@ -1393,6 +1456,10 @@
 
     function renderActivities() {
       const host = document.querySelector("#activityList");
+      if (!hasDemoData()) {
+        host.innerHTML = emptyState("Histórico indisponível", "Conecte e sincronize a conta deste atleta para listar atividades reais. Nenhum dado do snapshot de demonstração é exibido em sessão individual.");
+        return;
+      }
       host.innerHTML = activities.map(item => {
         const active = item.id === selectedActivityId ? "active" : "";
         const pausePct = Math.max(0, Math.round((item.elapsedMin - item.movingMin) / item.elapsedMin * 100));
@@ -1419,6 +1486,10 @@
 
     function renderJourney() {
       const host = document.querySelector("#journeyList");
+      if (!hasDemoData()) {
+        host.innerHTML = emptyState("Aguardando sincronização da conta", "Esta sessão está separada por usuário. Depois que o backend Garmin/Strava retornar atividades do atleta autenticado, o treinador poderá pontuar cada treino aqui.");
+        return;
+      }
       const latest = activities.slice(0, 10);
       host.innerHTML = latest.map(item => {
         const score = getActivityScore(item);
@@ -1463,6 +1534,10 @@
     }
 
     function renderLifestyle() {
+      if (!hasDemoData()) {
+        document.querySelector("#lifestyleList").innerHTML = emptyState("Dados lifestyle protegidos", "FC diária, sono, estresse, HRV e recuperação devem vir da conta autenticada do próprio atleta. O app não mostra dados de outro usuário nesta sessão.");
+        return;
+      }
       document.querySelector("#lifestyleList").innerHTML = lifestyleData.map(item => `
         <article class="lifestyle-item">
           <strong>${item.label}</strong>
@@ -1521,6 +1596,13 @@
     function drawHistory() {
       const { ctx, w, h } = setupCanvas(document.querySelector("#historyCanvas"));
       if (!ctx) return;
+      if (!hasDemoData()) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#6b706a";
+        ctx.font = "16px Aptos, sans-serif";
+        ctx.fillText("Sem dados sincronizados para esta sessão individual.", 34, 56);
+        return;
+      }
       const selected = activities.find(item => item.id === selectedActivityId) || activities[1];
       const base = activities[0];
       const metrics = [
@@ -1558,6 +1640,10 @@
     }
 
     function renderCoachScores() {
+      if (!hasDemoData()) {
+        document.querySelector("#coachScores").innerHTML = emptyState("Treinador aguardando dados", "A análise técnica será gerada com base nas atividades reais do atleta autenticado.");
+        return;
+      }
       const coach = [
         ["Base aeróbica histórica", 78, "#2d5b4a", "Há pedais longos de 45 a 60 km com FC média controlada."],
         ["Controle de intensidade em subida", 54, "#c29232", "Pico de 189 bpm sugere ataques acima do limiar; útil, mas deve ser dosado."],
@@ -1579,38 +1665,97 @@
       return Number(value).toFixed(value >= 10 ? 0 : 1).replace(".", ",");
     }
 
-    function unlockApp() {
+    function hasDemoData() {
+      return currentSession.mode === "demo";
+    }
+
+    function emptyState(title, message) {
+      return `<article class="empty-state"><strong>${title}</strong><p>${message}</p></article>`;
+    }
+
+    function getProviderName(provider) {
+      if (provider === "garmin") return "Garmin Connect";
+      if (provider === "strava") return "Strava";
+      return "Demonstração";
+    }
+
+    function persistSession(session) {
+      currentSession = session;
+      sessionStorage.setItem("tallespv-athlete-session", JSON.stringify(session));
+    }
+
+    function updateSessionUI() {
+      const providerName = getProviderName(currentSession.provider);
+      document.querySelector("#providerLabel").textContent = providerName;
+      document.querySelector("#dataModeLabel").textContent = hasDemoData() ? "snapshot demonstrativo" : "sessão individual";
+      document.querySelector("#sessionTitle").textContent = hasDemoData() ? "Modo demonstração" : `Conectado com ${providerName}`;
+      document.querySelector("#sessionDescription").textContent = hasDemoData()
+        ? "Este modo usa um snapshot local para testar a interface. Não representa autenticação real de atleta."
+        : "Nenhum dado de outro usuário é exibido. A sincronização real precisa acontecer no backend do provedor autenticado.";
+
+      document.querySelectorAll(".tab").forEach(tab => {
+        const requiresData = tab.dataset.tab !== "overview";
+        tab.style.display = !hasDemoData() && requiresData ? "none" : "";
+      });
+    }
+
+    function unlockApp(session) {
+      currentSession = session || currentSession;
       document.querySelector("#authScreen").style.display = "none";
       document.querySelector("#appShell").classList.remove("app-locked");
+      updateSessionUI();
       requestAnimationFrame(drawAll);
     }
 
     function setupAuth() {
-      const form = document.querySelector("#authForm");
       const error = document.querySelector("#authError");
       const demo = document.querySelector("#demoAccess");
-      if (sessionStorage.getItem("tallespv-garmin-auth") === "ok") {
-        unlockApp();
+      const saved = sessionStorage.getItem("tallespv-athlete-session");
+      if (saved) {
+        try {
+          unlockApp(JSON.parse(saved));
+          return;
+        } catch {
+          sessionStorage.removeItem("tallespv-athlete-session");
+        }
+      }
+
+      document.querySelectorAll("[data-provider]").forEach(button => {
+        button.addEventListener("click", () => {
+          const provider = button.dataset.provider;
+          if (provider === "strava" && STRAVA_CLIENT_ID) {
+            const redirectUri = window.location.origin + window.location.pathname;
+            const url = new URL("https://www.strava.com/oauth/authorize");
+            url.searchParams.set("client_id", STRAVA_CLIENT_ID);
+            url.searchParams.set("redirect_uri", redirectUri);
+            url.searchParams.set("response_type", "code");
+            url.searchParams.set("approval_prompt", "auto");
+            url.searchParams.set("scope", STRAVA_SCOPE);
+            window.location.href = url.toString();
+            return;
+          }
+
+          persistSession({ provider, mode: "connected-awaiting-sync", connectedAt: new Date().toISOString() });
+          unlockApp(currentSession);
+          error.textContent = provider === "garmin"
+            ? "Garmin Connect real exige backend/MCP por usuário. Sessão aberta sem dados compartilhados."
+            : "Strava OAuth precisa de client_id e backend para trocar o código por token. Sessão aberta sem dados compartilhados.";
+        });
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("code")) {
+        persistSession({ provider: "strava", mode: "connected-awaiting-sync", connectedAt: new Date().toISOString() });
+        unlockApp(currentSession);
         return;
       }
 
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        const code = document.querySelector("#accessCode").value.trim();
-        if (code === AUTH_CODE) {
-          sessionStorage.setItem("tallespv-garmin-auth", "ok");
-          unlockApp();
-        } else {
-          error.textContent = "Código inválido. Para este protótipo, use GARMIN2026.";
-        }
+      demo.addEventListener("click", () => {
+        persistSession({ provider: "demo", mode: "demo", connectedAt: new Date().toISOString() });
+        unlockApp(currentSession);
       });
 
-      demo.addEventListener("click", () => {
-        document.querySelector("#athleteEmail").value = "atleta@tallespv.local";
-        document.querySelector("#accessCode").value = AUTH_CODE;
-        sessionStorage.setItem("tallespv-garmin-auth", "ok");
-        unlockApp();
-      });
+      document.querySelector("#authForm").addEventListener("submit", event => event.preventDefault());
     }
 
     document.querySelectorAll(".tab").forEach(button => {
@@ -1629,6 +1774,10 @@
       drawRoute(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)));
     });
     document.querySelector("#routeCanvas").addEventListener("mouseleave", () => drawRoute(.72));
+    document.querySelector("#switchAccount").addEventListener("click", () => {
+      sessionStorage.removeItem("tallespv-athlete-session");
+      window.location.href = window.location.pathname;
+    });
 
     function drawAll() {
       drawTime();
