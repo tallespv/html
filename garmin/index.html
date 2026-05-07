@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TallesPV Garmin | Jornada do Atleta</title>
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --ink: #1c2324;
+      --muted: #6b706a;
+      --line: #d6cfc0;
+      --panel: #fffaf0;
+      --panel-2: #e9efe1;
+      --clay: #c45f35;
+      --forest: #2d5b4a;
+      --moss: #8aa05f;
+      --gold: #c29232;
+      --blue: #315f7d;
+      --red: #b83d32;
+      --shadow: 0 18px 50px rgba(44, 40, 31, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(196, 95, 53, .14), transparent 30%),
+        linear-gradient(135deg, rgba(45, 91, 74, .08), transparent 42%),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+    }
+
+    button, select { font: inherit; }
+
+    .shell {
+      width: min(1240px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .masthead {
+      display: grid;
+      gap: 18px;
+      padding: 22px 0 18px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .eyebrow {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    h1 {
+      max-width: 980px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 7vw, 92px);
+      line-height: .9;
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
+    .subhead {
+      max-width: 780px;
+      margin: 0;
+      color: #3c4440;
+      font-size: clamp(17px, 2vw, 22px);
+      line-height: 1.45;
+    }
+
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      padding: 12px 0;
+      margin: 0 0 18px;
+      overflow-x: auto;
+      background: rgba(244, 240, 232, .9);
+      backdrop-filter: blur(14px);
+    }
+
+    .tab {
+      min-height: 44px;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .tab:hover { transform: translateY(-1px); }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric {
+      min-height: 118px;
+      padding: 16px;
+      background: rgba(255, 250, 240, .72);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .metric strong {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 4vw, 48px);
+      line-height: 1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .panel {
+      background: rgba(255, 250, 240, .82);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .panel-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 330px;
+      padding: 16px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 330px;
+      display: block;
+      border-radius: 6px;
+      background: #f8f2e7;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 18px 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    .zone-list {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .zone-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 74px;
+      gap: 12px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .bar {
+      height: 16px;
+      background: #e6ddca;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      transition: width .35s ease;
+    }
+
+    .story {
+      display: grid;
+      gap: 16px;
+    }
+
+    .insight {
+      padding: 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(233, 239, 225, .55);
+    }
+
+    .insight:first-child { border-top: 0; }
+
+    .insight h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .insight p {
+      margin: 0;
+      color: #3b443f;
+      line-height: 1.55;
+    }
+
+    .control {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 0 18px 18px;
+    }
+
+    select {
+      min-height: 44px;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 8px 12px;
+      color: var(--ink);
+    }
+
+    .section { display: none; }
+    .section.active { display: grid; gap: 16px; }
+
+    .callout {
+      padding: 18px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 8px;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #f7c66b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+    }
+
+    .coach-grid,
+    .activity-grid {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .person,
+    .coach-card,
+    .activity-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, .76);
+    }
+
+    .person b,
+    .coach-card b,
+    .activity-card b {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .person span,
+    .coach-card span,
+    .activity-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .activity-card {
+      cursor: pointer;
+      transition: border-color .2s ease, transform .2s ease, background .2s ease;
+    }
+
+    .activity-card:hover,
+    .activity-card.active {
+      border-color: var(--ink);
+      background: #fff7e7;
+      transform: translateY(-1px);
+    }
+
+    .mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-kpis i {
+      display: block;
+      font-style: normal;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .coach-profile {
+      display: grid;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .profile-copy {
+      padding: 20px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 8px;
+    }
+
+    .profile-copy h2 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1;
+    }
+
+    .profile-copy p {
+      margin: 0;
+      color: rgba(244, 240, 232, .86);
+      line-height: 1.55;
+    }
+
+    .journey-list {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .journey-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, .8);
+      overflow: hidden;
+    }
+
+    .activity-toggle {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 72px;
+      padding: 14px 16px;
+      border: 0;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .activity-toggle:hover { background: rgba(233, 239, 225, .54); }
+
+    .activity-toggle b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 16px;
+    }
+
+    .activity-toggle span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .score-pill {
+      min-width: 58px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .activity-detail {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .journey-card.open .activity-detail { display: grid; gap: 14px; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .detail-grid span {
+      padding: 10px;
+      border-radius: 8px;
+      background: #f4eddf;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .detail-grid b {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .coach-comment {
+      padding: 14px;
+      border-left: 4px solid var(--forest);
+      background: rgba(233, 239, 225, .72);
+      line-height: 1.55;
+    }
+
+    .lifestyle-grid {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .lifestyle-item {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, .78);
+    }
+
+    .lifestyle-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .lifestyle-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      width: min(960px, 100%);
+      display: grid;
+      gap: 0;
+      overflow: hidden;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-hero,
+    .auth-form {
+      padding: clamp(22px, 5vw, 46px);
+    }
+
+    .auth-hero {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .auth-hero h1 {
+      margin-bottom: 18px;
+      font-size: clamp(42px, 8vw, 84px);
+    }
+
+    .auth-hero p {
+      max-width: 520px;
+      margin: 0;
+      color: rgba(244, 240, 232, .82);
+      line-height: 1.55;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 14px;
+      align-content: center;
+    }
+
+    .auth-form h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffaf0;
+      color: var(--ink);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    .auth-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .primary-action,
+    .ghost-action {
+      min-height: 46px;
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .primary-action {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 800;
+    }
+
+    .ghost-action {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .auth-error {
+      min-height: 20px;
+      color: var(--red);
+      font-size: 14px;
+    }
+
+    .app-locked { display: none; }
+
+    .two-col { display: grid; gap: 16px; }
+
+    @media (min-width: 760px) {
+      .masthead {
+        grid-template-columns: 1fr 360px;
+        align-items: end;
+      }
+
+      .masthead .subhead { grid-column: 1; }
+
+      .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+      .two-col { grid-template-columns: 1.25fr .75fr; }
+
+      .coach-profile { grid-template-columns: 1.1fr .9fr; }
+
+      .coach-grid,
+      .activity-grid,
+      .lifestyle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .auth-card { grid-template-columns: 1.05fr .95fr; }
+    }
+
+    @media (min-width: 1040px) {
+      .analysis-layout {
+        grid-template-columns: 1.2fr .8fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="authScreen" class="auth-screen" aria-label="Autenticador TallesPV Garmin">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="eyebrow">
+          <span>TallesPV Garmin</span>
+          <span>Acesso do treinador</span>
+        </div>
+        <h1>Autenticador do Atleta</h1>
+        <p>Entre para liberar a jornada esportiva, análise profissional dos treinos e leitura lifestyle. Esta interface é uma camada local de acesso para o mini sistema estático.</p>
+      </div>
+      <form id="authForm" class="auth-form">
+        <div>
+          <h2>Entrar no painel</h2>
+          <p class="panel-note">Use o código de acesso do protótipo para abrir o dashboard.</p>
+        </div>
+        <div class="field">
+          <label for="athleteEmail">E-mail do atleta</label>
+          <input id="athleteEmail" name="athleteEmail" type="email" autocomplete="email" placeholder="talles@email.com" required>
+        </div>
+        <div class="field">
+          <label for="accessCode">Código de acesso</label>
+          <input id="accessCode" name="accessCode" type="password" autocomplete="current-password" placeholder="Digite GARMIN2026" required>
+        </div>
+        <div class="auth-actions">
+          <button class="primary-action" type="submit">Acessar jornada</button>
+          <button class="ghost-action" type="button" id="demoAccess">Usar demonstração</button>
+        </div>
+        <div id="authError" class="auth-error" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <main id="appShell" class="shell app-locked">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">
+          <span>Garmin Connect</span>
+          <span>Snapshot disponível</span>
+          <span>últimas 10 atividades</span>
+        </div>
+        <h1>Jornada do Atleta</h1>
+      </div>
+      <p class="subhead">Abertura em formato de app esportivo: o treinador lê o perfil do atleta, pontua cada treino de 0 a 10 e acompanha a evolução com contexto de rotina.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Visualizações da atividade">
+      <button class="tab" aria-selected="true" data-tab="overview">Jornada</button>
+      <button class="tab" aria-selected="false" data-tab="route">Rota</button>
+      <button class="tab" aria-selected="false" data-tab="effort">Esforço</button>
+      <button class="tab" aria-selected="false" data-tab="history">Histórico</button>
+      <button class="tab" aria-selected="false" data-tab="coach">Treinador</button>
+      <button class="tab" aria-selected="false" data-tab="diagnosis">Diagnóstico</button>
+    </nav>
+
+    <section id="overview" class="section active">
+      <div class="coach-profile">
+        <section class="profile-copy">
+          <h2>Perfil profissional do atleta</h2>
+          <p>Atleta recreativo com base clara em ciclismo, boa tolerância a pedais longos e sinais de capacidade aeróbica consistente. O histórico mostra melhor resposta quando o treino tem volume contínuo; os pontos de atenção são constância recente, controle de picos em subida, pausas longas e integração real dos dados de rotina.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Síntese do treinador</h2>
+              <p class="panel-note">Leitura geral considerando histórico, contexto e qualidade do estímulo.</p>
+            </div>
+          </div>
+          <div class="zone-list">
+            <div class="zone-row" style="grid-template-columns:1fr 2fr 44px">
+              <strong>Base aeróbica</strong>
+              <div class="bar"><div class="bar-fill" style="width:78%;background:var(--forest)"></div></div>
+              <span>7,8</span>
+            </div>
+            <div class="zone-row" style="grid-template-columns:1fr 2fr 44px">
+              <strong>Constância recente</strong>
+              <div class="bar"><div class="bar-fill" style="width:42%;background:var(--gold)"></div></div>
+              <span>4,2</span>
+            </div>
+            <div class="zone-row" style="grid-template-columns:1fr 2fr 44px">
+              <strong>Gestão de esforço</strong>
+              <div class="bar"><div class="bar-fill" style="width:61%;background:var(--blue)"></div></div>
+              <span>6,1</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Últimas 10 atividades avaliadas</h2>
+            <p class="panel-note">Clique em qualquer treino para expandir dados, contexto, pontuação e orientação do treinador.</p>
+          </div>
+        </div>
+        <div id="journeyList" class="journey-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Análise lifestyle e rotina</h2>
+            <p class="panel-note">Leitura profissional dos dados de rotina disponíveis no Garmin e dos pontos ausentes que limitam a interpretação.</p>
+          </div>
+        </div>
+        <div id="lifestyleList" class="lifestyle-grid"></div>
+      </section>
+    </section>
+
+    <section id="history" class="section">
+      <div class="two-col">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Histórico Garmin cruzado</h2>
+              <p class="panel-note">Atividades retornadas pelo MCP após reconexão da conta. Clique em uma atividade para comparar com Baturité.</p>
+            </div>
+          </div>
+          <div id="activityList" class="activity-grid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Comparativo interativo</h2>
+              <p id="compareNote" class="panel-note">Distância, FC média, ganho de elevação e carga aeróbica contra o treino em Baturité.</p>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="historyCanvas" aria-label="Gráfico comparativo de atividades"></canvas></div>
+        </section>
+      </div>
+
+      <div class="callout">
+        <strong>Cruzamento dos dados disponíveis</strong>
+        O histórico mostra uma base forte em bike: treinos longos de 45 a 60 km aparecem com FC média menor que Baturité. Isso reforça que Baturité foi curto, mas proporcionalmente intenso pela subida, calor e fragmentação.
+      </div>
+    </section>
+
+    <section id="coach" class="section">
+      <div class="grid analysis-layout">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Treinador: análise técnica</h2>
+              <p class="panel-note">Pontuações de performance para transformar a leitura do Garmin em plano de evolução.</p>
+            </div>
+          </div>
+          <div id="coachScores" class="zone-list"></div>
+        </section>
+
+        <aside class="panel coach-grid">
+          <article class="coach-card">
+            <b>1. Reduzir pausas invisíveis</b>
+            <span>O treino teve 29:04 em movimento contra 1:43:31 de tempo decorrido. Para evoluir resistência, programe blocos contínuos de 12 a 20 minutos antes de parar.</span>
+          </article>
+          <article class="coach-card">
+            <b>2. Subida em cadência controlada</b>
+            <span>A FC chegou a 189 bpm. Em subidas, busque manter esforço abaixo de 177 bpm na maior parte do tempo e reserve picos para rampas curtas.</span>
+          </article>
+          <article class="coach-card">
+            <b>3. Construir base antes de intensidade</b>
+            <span>Seu histórico mostra pedais longos com FC média de 133 a 144 bpm. Use esse padrão como base semanal e deixe Baturité como treino específico de força/limiar.</span>
+          </article>
+          <article class="coach-card">
+            <b>4. Calor e hidratação</b>
+            <span>Temperatura de até 37 °C e umidade alta elevam FC. Em treinos parecidos, entre já hidratado e planeje reposição antes de sentir queda de rendimento.</span>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section id="route" class="section">
+      <div class="two-col">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Traçado GPS simplificado</h2>
+              <p class="panel-note">Amostra do percurso real desenhada em escala relativa. Passe o mouse para animar o cursor pela rota.</p>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="routeCanvas" aria-label="Mapa simplificado do percurso"></canvas></div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--forest)"></i>Início</span>
+            <span><i class="dot" style="background:var(--red)"></i>Fim</span>
+            <span><i class="dot" style="background:var(--gold)"></i>Cursor</span>
+          </div>
+        </section>
+
+        <aside class="panel story">
+          <div class="insight">
+            <h3>Leitura do terreno</h3>
+            <p>Foram 130 m de subida em 3,84 km, ou aproximadamente 34 m por km. Isso explica a velocidade média baixa sem indicar necessariamente baixa intensidade.</p>
+          </div>
+          <div class="insight">
+            <h3>Amplitude vertical</h3>
+            <p>A atividade variou de 361,8 m a 561,8 m de altitude. A serra aparece no dado: curta distância, grande oscilação vertical.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="effort" class="section">
+      <div class="two-col">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Tempo em zonas de frequência cardíaca</h2>
+              <p class="panel-note">Baseado nos limites retornados pelo Garmin para esta atividade.</p>
+            </div>
+          </div>
+          <div id="zones" class="zone-list"></div>
+          <div class="control">
+            <label for="zoneFocus">Destacar zona</label>
+            <select id="zoneFocus">
+              <option value="all">Todas</option>
+              <option value="1">Zona 1</option>
+              <option value="2">Zona 2</option>
+              <option value="3">Zona 3</option>
+              <option value="4">Zona 4</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Distribuição do esforço</h2>
+              <p class="panel-note">A área colorida representa a proporção de tempo em cada zona.</p>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="zoneCanvas" aria-label="Gráfico de zonas"></canvas></div>
+        </section>
+      </div>
+
+      <div class="callout">
+        <strong>Interpretação</strong>
+        Cerca de 20% do tempo ativo ficou acima de 168 bpm, com pico em 189 bpm. Em MTB, isso costuma aparecer em rampas, retomadas, trechos técnicos e calor acumulado.
+      </div>
+    </section>
+
+    <section id="diagnosis" class="section">
+      <div class="grid analysis-layout">
+        <section class="panel story">
+          <div class="insight">
+            <h3>Classificação</h3>
+            <p>MTB curto, técnico/intermitente, moderado-forte cardiovascularmente, com carga térmica alta e bastante pausa.</p>
+          </div>
+          <div class="insight">
+            <h3>O que treinou</h3>
+            <p>Tolerância à subida curta, força específica de pedalada, retomadas, estabilidade de FC em calor e pequenas exposições acima do limiar.</p>
+          </div>
+          <div class="insight">
+            <h3>O que não treinou tanto</h3>
+            <p>Base aeróbica contínua. O volume ativo foi baixo e muito separado por pausas; portanto, a sessão não substitui um pedal contínuo de endurance.</p>
+          </div>
+          <div class="insight">
+            <h3>Revisor UX</h3>
+            <p>A leitura prioriza primeiro o diagnóstico do treino, depois os detalhes. As abas separam decisão, rota e esforço para evitar excesso de informação em uma única tela.</p>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Placar analítico</h2>
+              <p class="panel-note">Notas relativas para interpretar a natureza do treino.</p>
+            </div>
+          </div>
+          <div id="scores" class="zone-list"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AUTH_CODE = "GARMIN2026";
+
+    const activity = {
+      activeSeconds: 1754.869,
+      movingSeconds: 1744,
+      elapsedSeconds: 6210.844,
+      elevationGain: 130,
+      elevationLoss: 148,
+      minElevation: 361.8,
+      maxElevation: 561.8,
+      avgElevation: 430.05,
+      avgHr: 153,
+      maxHr: 189,
+      thresholdHr: 177,
+      avgTemp: 32,
+      maxTemp: 37,
+      weather: "Chuva leve, umidade 93%",
+      zones: [
+        { z: 1, low: 141, sec: 569.013, color: "#8aa05f" },
+        { z: 2, low: 153, sec: 526.01, color: "#2d5b4a" },
+        { z: 3, low: 168, sec: 312.997, color: "#c29232" },
+        { z: 4, low: 182, sec: 40.004, color: "#c45f35" },
+        { z: 5, low: 193, sec: 0, color: "#b83d32" }
+      ],
+      route: [
+        [-4.2939587,-38.9161163],[-4.2943095,-38.9161201],[-4.2947772,-38.9163816],
+        [-4.295048,-38.9172643],[-4.2964529,-38.9171074],[-4.2962477,-38.916382],
+        [-4.2961873,-38.9156769],[-4.2966634,-38.9147057],[-4.2977346,-38.9132268],
+        [-4.2991245,-38.9123333],[-4.3005436,-38.9119144],[-4.3010631,-38.9112597],
+        [-4.3017039,-38.9117778],[-4.3028331,-38.9128673],[-4.3027363,-38.9132961],
+        [-4.3024394,-38.9150265],[-4.3052952,-38.9163662],[-4.3067104,-38.9178679],
+        [-4.3072217,-38.9185969],[-4.3077404,-38.9189175],[-4.3075076,-38.9194277],
+        [-4.3073596,-38.9195477],[-4.3065688,-38.9192569],[-4.3057811,-38.9191831],
+        [-4.3050081,-38.9187168],[-4.304594,-38.9187869],[-4.3032636,-38.9186656],
+        [-4.3021013,-38.9182558],[-4.3005571,-38.9172499],[-4.2998653,-38.9167808],
+        [-4.2977805,-38.9156599],[-4.296874,-38.9152506],[-4.2967615,-38.9153576],
+        [-4.2962609,-38.9158101],[-4.2964256,-38.9172012],[-4.2950877,-38.9173205],
+        [-4.2949475,-38.9171003],[-4.2948045,-38.9164969],[-4.2939863,-38.9160645],
+        [-4.2933339,-38.9156083],[-4.2935117,-38.9150491]
+      ]
+    };
+
+    const hrZonesConfig = {
+      default: { z1: 124, z2: 131, z3: 144, z4: 157, z5: 167, max: 180 },
+      running: { z1: 91, z2: 109, z3: 127, z4: 146, z5: 164, max: 182 },
+      cycling: { z1: 141, z2: 153, z3: 168, z4: 182, z5: 193, max: 207, threshold: 177 }
+    };
+
+    const activities = [
+      {
+        id: 22504965030,
+        name: "Baturité Mountain bike",
+        date: "12/04/2026",
+        type: "MTB",
+        distanceKm: 3.84,
+        durationMin: 29.25,
+        elapsedMin: 103.51,
+        movingMin: 29.07,
+        elevation: 130,
+        calories: 270,
+        avgHr: 153,
+        maxHr: 189,
+        aerobic: 3.2,
+        anaerobic: 2.1,
+        tempMax: 37,
+        load: null
+      },
+      {
+        id: 21459079702,
+        name: "Fortaleza Ciclismo",
+        date: "06/01/2026",
+        type: "Ciclismo",
+        distanceKm: 49.96,
+        durationMin: 132.34,
+        elapsedMin: 142.21,
+        movingMin: 130.72,
+        elevation: 220,
+        calories: 946,
+        avgHr: 141,
+        maxHr: 166,
+        aerobic: 2.4,
+        anaerobic: 0.3,
+        tempMax: 33,
+        cadence: 66
+      },
+      {
+        id: 21365384222,
+        name: "Força",
+        date: "27/12/2025",
+        type: "Força",
+        distanceKm: 0,
+        durationMin: 37.76,
+        elapsedMin: 37.76,
+        movingMin: 14.82,
+        elevation: 0,
+        calories: 142,
+        avgHr: 89,
+        maxHr: 136,
+        aerobic: 0.7,
+        anaerobic: 0.1,
+        reps: 166,
+        sets: 16,
+        tempMax: 32
+      },
+      {
+        id: 21209396657,
+        name: "Fortaleza Mountain bike",
+        date: "09/12/2025",
+        type: "MTB",
+        distanceKm: 43.62,
+        durationMin: 134.27,
+        elapsedMin: 170.82,
+        movingMin: 133.42,
+        elevation: 189,
+        calories: 885,
+        avgHr: 136,
+        maxHr: 173,
+        aerobic: 2.2,
+        anaerobic: 0.9,
+        tempMax: 31
+      },
+      {
+        id: 21206769618,
+        name: "Corrida em esteira",
+        date: "08/12/2025",
+        type: "Corrida",
+        distanceKm: 0.93,
+        durationMin: 21.14,
+        elapsedMin: 21.14,
+        movingMin: 8.4,
+        elevation: 0,
+        calories: 161,
+        avgHr: 114,
+        maxHr: 146,
+        aerobic: 2.3,
+        anaerobic: 0.1,
+        steps: 1392,
+        tempMax: 31
+      },
+      {
+        id: 20494387150,
+        name: "Fortaleza Corrida",
+        date: "25/09/2025",
+        type: "Corrida",
+        distanceKm: 3.55,
+        durationMin: 28.79,
+        elapsedMin: 28.86,
+        movingMin: 28.75,
+        elevation: 11,
+        calories: 246,
+        avgHr: 124,
+        maxHr: 140,
+        aerobic: 2.7,
+        anaerobic: 0,
+        steps: 4142,
+        vo2: 40,
+        tempMax: 28
+      },
+      {
+        id: 20149574513,
+        name: "Fortaleza Corrida",
+        date: "23/08/2025",
+        type: "Corrida",
+        distanceKm: 3.48,
+        durationMin: 29.28,
+        elapsedMin: 29.28,
+        movingMin: 29.25,
+        elevation: 13,
+        calories: 287,
+        avgHr: 142,
+        maxHr: 160,
+        aerobic: 3.3,
+        anaerobic: 0,
+        steps: 4266,
+        vo2: 40,
+        tempMax: 29
+      },
+      {
+        id: 17982023815,
+        name: "Eusébio - BASE",
+        date: "12/01/2025",
+        type: "MTB",
+        distanceKm: 45.98,
+        durationMin: 222.12,
+        elapsedMin: 222.12,
+        movingMin: 178.1,
+        elevation: 344,
+        calories: 1518,
+        avgHr: 133,
+        maxHr: 171,
+        aerobic: 3.4,
+        anaerobic: 2.1,
+        tempMax: 37,
+        load: 120.3,
+        waterEstimated: 3345,
+        waterConsumed: 2800
+      },
+      {
+        id: 17971283855,
+        name: "Fortaleza - BASE",
+        date: "11/01/2025",
+        type: "Road",
+        distanceKm: 57.38,
+        durationMin: 125.84,
+        elapsedMin: 128.57,
+        movingMin: 119.32,
+        elevation: 319,
+        calories: 1164,
+        avgHr: 144,
+        maxHr: 176,
+        aerobic: 4.0,
+        anaerobic: 2.6,
+        tempMax: 31,
+        cadence: 71,
+        load: 186.8,
+        waterEstimated: 1844,
+        waterConsumed: 1200
+      },
+      {
+        id: 17937658296,
+        name: "Fortaleza - BASE",
+        date: "07/01/2025",
+        type: "Road",
+        distanceKm: 59.57,
+        durationMin: 170.71,
+        elapsedMin: 170.71,
+        movingMin: 136.77,
+        elevation: 300,
+        calories: 1289,
+        avgHr: 141,
+        maxHr: 174,
+        aerobic: 3.7,
+        anaerobic: 2.3,
+        tempMax: 31,
+        cadence: 68,
+        load: 149.9,
+        waterEstimated: 2378,
+        waterConsumed: 1200
+      },
+      {
+        id: 17922142528,
+        name: "Fortaleza - BASE",
+        date: "05/01/2025",
+        type: "Road",
+        distanceKm: 54.85,
+        durationMin: 222.46,
+        elapsedMin: 222.46,
+        movingMin: 136.78,
+        elevation: 276,
+        calories: 1252,
+        avgHr: 133,
+        maxHr: 171,
+        aerobic: 3.5,
+        anaerobic: 0.7,
+        tempMax: 41,
+        cadence: 68,
+        load: 95.5,
+        waterEstimated: 3216,
+        waterConsumed: 1200
+      }
+    ];
+
+    const lifestyleData = [
+      {
+        label: "Frequência cardíaca de rotina",
+        status: "Parcial",
+        value: "FC de treino disponível; FC diária atual indisponível",
+        analysis: "O histórico de treino mostra boa faixa aeróbica em pedais longos, mas sem FC diária recente não dá para separar fadiga de treino, estresse cotidiano e resposta ao calor."
+      },
+      {
+        label: "Sono",
+        status: "Indisponível no snapshot atual",
+        value: "Sem score, duração ou estágios sincronizados",
+        analysis: "Para prescrever intensidade com segurança, o treinador precisaria cruzar treino forte com sono da noite anterior. Sem isso, a recomendação deve privilegiar progressão conservadora."
+      },
+      {
+        label: "Estresse",
+        status: "Indisponível no snapshot atual",
+        value: "Sem série diária de estresse",
+        analysis: "A ausência desse dado impede avaliar carga total. Em semanas de estresse alto, treinos como Baturité devem virar técnica/base, não sessão de pico."
+      },
+      {
+        label: "Hidratação e calor",
+        status: "Disponível em treinos antigos",
+        value: "Ex.: estimado 3345 ml / consumido 2800 ml no Eusébio BASE",
+        analysis: "Há sinal claro de treinos em calor alto. Para performance, hidratação deve ser planejada antes do treino, não corrigida depois da queda de rendimento."
+      },
+      {
+        label: "Carga e recuperação",
+        status: "Parcial",
+        value: "Training load disponível em alguns treinos de base",
+        analysis: "Os treinos BASE de janeiro têm carga consistente. A lacuna recente sugere que o acompanhamento deve priorizar regularidade semanal antes de subir intensidade."
+      },
+      {
+        label: "Qualidade do registro",
+        status: "Atenção",
+        value: "Muitas pausas em algumas sessões",
+        analysis: "Quando o tempo decorrido é muito maior que o tempo em movimento, o treinador deve interpretar o treino como estímulo fragmentado, não como endurance contínuo."
+      }
+    ];
+
+    let selectedActivityId = 21459079702;
+    let expandedActivityId = activities[0].id;
+
+    const fmtTime = sec => {
+      const s = Math.round(sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+    };
+
+    function setupCanvas(canvas) {
+      if (!canvas) return { ctx: null, w: 0, h: 0 };
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { ctx: null, w: 0, h: 0 };
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawTime() {
+      const { ctx, w, h } = setupCanvas(document.querySelector("#timeCanvas"));
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      const pad = 34;
+      const barH = 48;
+      const rows = [
+        ["Tempo decorrido", activity.elapsedSeconds, "#c45f35"],
+        ["Tempo ativo", activity.activeSeconds, "#2d5b4a"],
+        ["Em movimento", activity.movingSeconds, "#315f7d"]
+      ];
+      const max = activity.elapsedSeconds;
+      ctx.font = "14px Aptos, sans-serif";
+      rows.forEach((row, i) => {
+        const y = pad + i * 86;
+        const bw = (w - pad * 2) * row[1] / max;
+        ctx.fillStyle = "#d8cfbd";
+        ctx.fillRect(pad, y + 26, w - pad * 2, barH);
+        ctx.fillStyle = row[2];
+        ctx.fillRect(pad, y + 26, bw, barH);
+        ctx.fillStyle = "#1c2324";
+        ctx.fillText(row[0], pad, y + 12);
+        ctx.font = "700 24px Georgia, serif";
+        ctx.fillText(fmtTime(row[1]), pad + 10, y + 59);
+        ctx.font = "14px Aptos, sans-serif";
+      });
+      const pause = activity.elapsedSeconds - activity.movingSeconds;
+      ctx.fillStyle = "#6b706a";
+      ctx.fillText(`Pausas estimadas: ${fmtTime(pause)} (${Math.round(pause / activity.elapsedSeconds * 100)}% da experiência total)`, pad, h - 24);
+    }
+
+    function drawRoute(progress = .72) {
+      const canvas = document.querySelector("#routeCanvas");
+      const { ctx, w, h } = setupCanvas(canvas);
+      if (!ctx) return;
+      const pts = activity.route;
+      const lats = pts.map(p => p[0]);
+      const lons = pts.map(p => p[1]);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+      const pad = 28;
+      const project = ([lat, lon]) => [
+        pad + (lon - minLon) / (maxLon - minLon) * (w - pad * 2),
+        pad + (maxLat - lat) / (maxLat - minLat) * (h - pad * 2)
+      ];
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#f8f2e7";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(28,35,36,.08)";
+      ctx.lineWidth = 1;
+      for (let x = pad; x < w - pad; x += 38) {
+        ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, h - pad); ctx.stroke();
+      }
+      for (let y = pad; y < h - pad; y += 38) {
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke();
+      }
+
+      ctx.beginPath();
+      pts.map(project).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = "#2d5b4a";
+      ctx.lineWidth = 5;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      ctx.beginPath();
+      pts.map(project).forEach(([x, y], i) => {
+        if (i > Math.floor(progress * (pts.length - 1))) return;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.strokeStyle = "#c29232";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const start = project(pts[0]);
+      const end = project(pts[pts.length - 1]);
+      const cursor = project(pts[Math.floor(progress * (pts.length - 1))]);
+      drawPoint(ctx, start, "#2d5b4a", "IN");
+      drawPoint(ctx, end, "#b83d32", "FIM");
+      drawPoint(ctx, cursor, "#c29232", "");
+    }
+
+    function drawPoint(ctx, [x, y], color, label) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      if (label) {
+        ctx.fillStyle = "#1c2324";
+        ctx.font = "700 11px Aptos, sans-serif";
+        ctx.fillText(label, x + 12, y + 4);
+      }
+    }
+
+    function renderZones(focus = "all") {
+      const total = activity.zones.reduce((sum, z) => sum + z.sec, 0);
+      const host = document.querySelector("#zones");
+      host.innerHTML = activity.zones.map(z => {
+        const pct = total ? z.sec / total * 100 : 0;
+        const dim = focus !== "all" && focus !== String(z.z) ? "opacity:.28" : "";
+        return `<div class="zone-row" style="${dim}">
+          <strong>Z${z.z}</strong>
+          <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${z.color}"></div></div>
+          <span>${fmtTime(z.sec)}</span>
+        </div>
+        <div class="panel-note" style="margin:-8px 0 2px;${dim}">a partir de ${z.low} bpm · ${pct.toFixed(1).replace(".", ",")}%</div>`;
+      }).join("");
+      drawZones(focus);
+    }
+
+    function drawZones(focus = "all") {
+      const { ctx, w, h } = setupCanvas(document.querySelector("#zoneCanvas"));
+      if (!ctx) return;
+      const total = activity.zones.reduce((sum, z) => sum + z.sec, 0);
+      let x = 36;
+      const y = h * .28;
+      const height = h * .42;
+      ctx.clearRect(0, 0, w, h);
+      activity.zones.forEach(z => {
+        const bw = (w - 72) * z.sec / total;
+        ctx.fillStyle = focus !== "all" && focus !== String(z.z) ? "rgba(107,112,106,.22)" : z.color;
+        ctx.fillRect(x, y, bw, height);
+        if (bw > 28) {
+          ctx.fillStyle = "#fffaf0";
+          ctx.font = "700 18px Georgia, serif";
+          ctx.fillText(`Z${z.z}`, x + 10, y + 34);
+        }
+        x += bw;
+      });
+      ctx.fillStyle = "#1c2324";
+      ctx.font = "14px Aptos, sans-serif";
+      ctx.fillText("Tempo total em zonas registradas: " + fmtTime(total), 36, h - 32);
+    }
+
+    function renderScores() {
+      const scores = [
+        ["Intensidade cardíaca", 82, "#c45f35"],
+        ["Endurance contínuo", 34, "#315f7d"],
+        ["Exigência de subida", 76, "#2d5b4a"],
+        ["Carga térmica", 88, "#b83d32"],
+        ["Fragmentação por pausas", 92, "#c29232"]
+      ];
+      document.querySelector("#scores").innerHTML = scores.map(([label, score, color]) => `
+        <div class="zone-row" style="grid-template-columns:1fr 2fr 44px">
+          <strong>${label}</strong>
+          <div class="bar"><div class="bar-fill" style="width:${score}%;background:${color}"></div></div>
+          <span>${score}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderActivities() {
+      const host = document.querySelector("#activityList");
+      host.innerHTML = activities.map(item => {
+        const active = item.id === selectedActivityId ? "active" : "";
+        const pausePct = Math.max(0, Math.round((item.elapsedMin - item.movingMin) / item.elapsedMin * 100));
+        return `<article class="activity-card ${active}" data-activity-id="${item.id}">
+          <b>${item.name}</b>
+          <span>${item.date} · ${item.type}</span>
+          <div class="mini-kpis">
+            <span><i>${item.distanceKm.toFixed(2).replace(".", ",")} km</i>Distância</span>
+            <span><i>${Math.round(item.avgHr || 0)} bpm</i>FC média</span>
+            <span><i>${item.elevation} m</i>Elevação</span>
+            <span><i>${pausePct}%</i>Pausas</span>
+          </div>
+        </article>`;
+      }).join("");
+
+      host.querySelectorAll(".activity-card").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedActivityId = Number(card.dataset.activityId);
+          renderActivities();
+          drawHistory();
+        });
+      });
+    }
+
+    function renderJourney() {
+      const host = document.querySelector("#journeyList");
+      const latest = activities.slice(0, 10);
+      host.innerHTML = latest.map(item => {
+        const score = getActivityScore(item);
+        const open = item.id === expandedActivityId ? "open" : "";
+        const pausePct = getPausePct(item);
+        const efficiency = item.distanceKm ? item.calories / item.distanceKm : item.calories / Math.max(item.durationMin, 1);
+        const continuity = Math.max(0, Math.round(item.movingMin / item.elapsedMin * 100));
+        return `<article class="journey-card ${open}">
+          <button class="activity-toggle" data-expand-id="${item.id}" aria-expanded="${item.id === expandedActivityId}">
+            <span>
+              <b>${item.name}</b>
+              <span>${item.date} · ${item.type} · ${coachActivityHeadline(item)}</span>
+            </span>
+            <span class="score-pill">${score.toFixed(1).replace(".", ",")}</span>
+          </button>
+          <div class="activity-detail">
+            <div class="detail-grid">
+              <span><b>${item.distanceKm.toFixed(2).replace(".", ",")} km</b>Distância</span>
+              <span><b>${Math.round(item.durationMin)} min</b>Duração ativa</span>
+              <span><b>${Math.round(item.avgHr || 0)} bpm</b>FC média</span>
+              <span><b>${Math.round(item.maxHr || 0)} bpm</b>FC máxima</span>
+              <span><b>${item.elevation} m</b>Ganho de elevação</span>
+              <span><b>${item.aerobic?.toFixed(1).replace(".", ",") || "n/d"}</b>Efeito aeróbico</span>
+              <span><b>${continuity}%</b>Continuidade</span>
+              <span><b>${Math.round(efficiency)}</b>${item.distanceKm ? "kcal por km" : "kcal por min"}</span>
+            </div>
+            <div class="coach-comment">${coachActivityAnalysis(item, score, pausePct)}</div>
+          </div>
+        </article>`;
+      }).join("");
+
+      host.querySelectorAll("[data-expand-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = Number(button.dataset.expandId);
+          expandedActivityId = expandedActivityId === id ? 0 : id;
+          selectedActivityId = id;
+          renderJourney();
+          renderActivities();
+          drawHistory();
+        });
+      });
+    }
+
+    function renderLifestyle() {
+      document.querySelector("#lifestyleList").innerHTML = lifestyleData.map(item => `
+        <article class="lifestyle-item">
+          <strong>${item.label}</strong>
+          <p><b>${item.status}:</b> ${item.value}</p>
+          <p style="margin-top:8px">${item.analysis}</p>
+        </article>
+      `).join("");
+    }
+
+    function getActivityScore(item) {
+      let score = 5;
+      const continuity = item.elapsedMin ? item.movingMin / item.elapsedMin : 1;
+      const z = hrZonesConfig.cycling;
+      const intensityFit = item.avgHr ? Math.max(0, 1 - Math.abs(item.avgHr - 140) / 55) : .35;
+      score += Math.min(item.distanceKm / 20, 2.2);
+      score += Math.min((item.aerobic || 0) / 2.2, 1.8);
+      score += continuity * 1.4;
+      score += intensityFit * 1.2;
+      if (item.type === "Força" && item.sets >= 12) score += 1.1;
+      if (item.type === "Corrida" && item.vo2) score += .5;
+      if (item.maxHr && item.maxHr > (z.threshold || 177) + 8) score -= .9;
+      if (item.tempMax >= 37) score -= .4;
+      if (getPausePct(item) > 45) score -= 1.1;
+      return Math.max(0, Math.min(10, score));
+    }
+
+    function getPausePct(item) {
+      return item.elapsedMin ? Math.max(0, Math.round((item.elapsedMin - item.movingMin) / item.elapsedMin * 100)) : 0;
+    }
+
+    function coachActivityHeadline(item) {
+      if (item.type === "Força") return "reforço muscular e suporte articular";
+      if (item.distanceKm > 45 && item.aerobic >= 3.4) return "base aeróbica relevante";
+      if (item.name.includes("Baturité")) return "subida curta, intensa e fragmentada";
+      if (item.type === "Corrida") return "estímulo complementar de impacto";
+      return "treino útil para manutenção";
+    }
+
+    function coachActivityAnalysis(item, score, pausePct) {
+      const scoreText = score.toFixed(1).replace(".", ",");
+      if (item.name.includes("Baturité")) {
+        return `<b>Treinador:</b> nota ${scoreText}/10. Excelente estímulo específico para subida e limiar, mas o aproveitamento cai porque houve ${pausePct}% de pausas no tempo total. O próximo passo é repetir terreno parecido com blocos contínuos de 10 a 15 minutos, mantendo FC majoritariamente abaixo de 177 bpm.`;
+      }
+      if (item.distanceKm > 45) {
+        return `<b>Treinador:</b> nota ${scoreText}/10. Este treino constrói a base que sustenta sessões mais intensas. O melhor sinal é combinar volume alto com FC média controlada (${Math.round(item.avgHr || 0)} bpm). Para evoluir, manter cadência estável e fechar o treino com menos interrupções.`;
+      }
+      if (item.type === "Força") {
+        return `<b>Treinador:</b> nota ${scoreText}/10. Bom bloco de suporte, com ${item.sets || 0} séries e ${item.reps || 0} repetições. Para transferir melhor para MTB, priorize cadeia posterior, core anti-rotação, unilateral e controle de carga registrada.`;
+      }
+      if (item.type === "Corrida") {
+        return `<b>Treinador:</b> nota ${scoreText}/10. Corrida é útil como complemento cardiovascular, mas precisa ser dosada para não competir com a bike. O foco aqui é regularidade e técnica, não intensidade máxima.`;
+      }
+      return `<b>Treinador:</b> nota ${scoreText}/10. Atividade válida para manutenção, mas o ganho principal depende de continuidade, hidratação e clareza do objetivo do dia.`;
+    }
+
+    function drawHistory() {
+      const { ctx, w, h } = setupCanvas(document.querySelector("#historyCanvas"));
+      if (!ctx) return;
+      const selected = activities.find(item => item.id === selectedActivityId) || activities[1];
+      const base = activities[0];
+      const metrics = [
+        ["Distância", "km", selected.distanceKm, base.distanceKm, Math.max(...activities.map(a => a.distanceKm))],
+        ["FC média", "bpm", selected.avgHr || 0, base.avgHr, Math.max(...activities.map(a => a.avgHr || 0))],
+        ["Elevação", "m", selected.elevation, base.elevation, Math.max(...activities.map(a => a.elevation))],
+        ["Aeróbico", "", selected.aerobic || 0, base.aerobic, 5],
+        ["Temp. máx.", "°C", selected.tempMax || 0, base.tempMax, Math.max(...activities.map(a => a.tempMax || 0))]
+      ];
+      const pad = 34;
+      const rowH = (h - pad * 2) / metrics.length;
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "13px Aptos, sans-serif";
+      metrics.forEach((metric, index) => {
+        const [label, unit, selectedValue, baseValue, maxValue] = metric;
+        const y = pad + index * rowH;
+        const trackW = w - 190;
+        const x = 142;
+        const selectedW = trackW * selectedValue / maxValue;
+        const baseW = trackW * baseValue / maxValue;
+        ctx.fillStyle = "#1c2324";
+        ctx.fillText(label, pad, y + 21);
+        ctx.fillStyle = "#e1d7c4";
+        ctx.fillRect(x, y + 3, trackW, 16);
+        ctx.fillRect(x, y + 25, trackW, 16);
+        ctx.fillStyle = "#c45f35";
+        ctx.fillRect(x, y + 3, baseW, 16);
+        ctx.fillStyle = "#2d5b4a";
+        ctx.fillRect(x, y + 25, selectedW, 16);
+        ctx.fillStyle = "#6b706a";
+        ctx.fillText(`Baturité ${formatNumber(baseValue)}${unit}`, x + baseW + 8, y + 16);
+        ctx.fillText(`${selected.name.slice(0, 18)} ${formatNumber(selectedValue)}${unit}`, x + selectedW + 8, y + 38);
+      });
+      document.querySelector("#compareNote").textContent = `Comparando Baturité com ${selected.name} (${selected.date}).`;
+    }
+
+    function renderCoachScores() {
+      const coach = [
+        ["Base aeróbica histórica", 78, "#2d5b4a", "Há pedais longos de 45 a 60 km com FC média controlada."],
+        ["Controle de intensidade em subida", 54, "#c29232", "Pico de 189 bpm sugere ataques acima do limiar; útil, mas deve ser dosado."],
+        ["Continuidade do estímulo", 31, "#c45f35", "Baturité teve muitas pausas; falta bloco contínuo para endurance."],
+        ["Força específica de MTB", 74, "#315f7d", "Subida densa por km e terreno travado dão bom estímulo muscular."],
+        ["Gestão de calor/hidratação", 58, "#b83d32", "Treinos quentes aparecem no histórico; reposição precisa ser tratada como parte do treino."]
+      ];
+      document.querySelector("#coachScores").innerHTML = coach.map(([label, score, color, note]) => `
+        <div class="zone-row" style="grid-template-columns:1fr 2fr 44px">
+          <strong>${label}</strong>
+          <div class="bar"><div class="bar-fill" style="width:${score}%;background:${color}"></div></div>
+          <span>${score}</span>
+        </div>
+        <div class="panel-note" style="margin:-8px 0 4px">${note}</div>
+      `).join("");
+    }
+
+    function formatNumber(value) {
+      return Number(value).toFixed(value >= 10 ? 0 : 1).replace(".", ",");
+    }
+
+    function unlockApp() {
+      document.querySelector("#authScreen").style.display = "none";
+      document.querySelector("#appShell").classList.remove("app-locked");
+      requestAnimationFrame(drawAll);
+    }
+
+    function setupAuth() {
+      const form = document.querySelector("#authForm");
+      const error = document.querySelector("#authError");
+      const demo = document.querySelector("#demoAccess");
+      if (sessionStorage.getItem("tallespv-garmin-auth") === "ok") {
+        unlockApp();
+        return;
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const code = document.querySelector("#accessCode").value.trim();
+        if (code === AUTH_CODE) {
+          sessionStorage.setItem("tallespv-garmin-auth", "ok");
+          unlockApp();
+        } else {
+          error.textContent = "Código inválido. Para este protótipo, use GARMIN2026.";
+        }
+      });
+
+      demo.addEventListener("click", () => {
+        document.querySelector("#athleteEmail").value = "atleta@tallespv.local";
+        document.querySelector("#accessCode").value = AUTH_CODE;
+        sessionStorage.setItem("tallespv-garmin-auth", "ok");
+        unlockApp();
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", "false"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        button.setAttribute("aria-selected", "true");
+        document.querySelector("#" + button.dataset.tab).classList.add("active");
+        requestAnimationFrame(drawAll);
+      });
+    });
+
+    document.querySelector("#zoneFocus").addEventListener("change", event => renderZones(event.target.value));
+    document.querySelector("#routeCanvas").addEventListener("mousemove", event => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      drawRoute(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)));
+    });
+    document.querySelector("#routeCanvas").addEventListener("mouseleave", () => drawRoute(.72));
+
+    function drawAll() {
+      drawTime();
+      drawRoute();
+      renderZones(document.querySelector("#zoneFocus").value);
+      renderScores();
+      renderJourney();
+      renderLifestyle();
+      renderActivities();
+      drawHistory();
+      renderCoachScores();
+    }
+
+    window.addEventListener("resize", drawAll);
+    setupAuth();
+  </script>
+</body>
+</html>
